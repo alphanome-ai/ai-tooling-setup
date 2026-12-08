@@ -1,5 +1,5 @@
 #!/bin/sh
-# Codex CLI setup for Domesly's Cloudflare AI Gateway (DeepSeek V4.1-Flash).
+# Codex CLI setup for Domesly's Cloudflare AI Gateway.
 #
 # Installs into $HOME/.codex/, from ./config/ (the source of truth), or from
 # the latest GitHub release when run standalone:

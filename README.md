@@ -1,7 +1,8 @@
 # Codex setup — Domesly
 
 One-shot setup scripts that point the Codex CLI at Domesly's Cloudflare AI
-Gateway endpoint and register **DeepSeek V4.1-Flash** as the default model.
+Gateway endpoint. Which model the gateway serves is defined in the config
+files, not in these scripts or docs.
 
 Both scripts resolve the current user's home directory at runtime, so there is
 nothing user-specific to edit before distributing them. They install
@@ -39,7 +40,7 @@ your top-level keys would land inside our last table. Instead it splits
 
 ```toml
 # >>> domesly codex setup >>>
-model = "deepseek-flash"          # our top-level keys: top of the file
+model = "<default-model>"         # our top-level keys: top of the file
 ...
 # <<< domesly codex setup <<<
 approval_policy = "never"         # your existing config, unchanged
@@ -202,7 +203,7 @@ The keys in [`config/config.toml`](config/config.toml):
 | Key | Meaning |
 | --- | --- |
 | `model` | Default model slug; must match `models[].slug` in the JSON catalog. |
-| `model_reasoning_effort` | Default reasoning level. Valid: `low`, `medium`, `high`, `xhigh`. |
+| `model_reasoning_effort` | Default reasoning level; use one of the levels defined in the catalog. |
 | `model_catalog_json` | Path to the JSON catalog. Uses a literal `~`; see limitations. |
 | `base_url` | Gateway route. The API path is appended by the client. |
 | `wire_api` | `responses` — the Responses API wire format. |
@@ -211,38 +212,23 @@ The keys in [`config/config.toml`](config/config.toml):
 | `refresh_interval_ms` | `0` — creds are cached by `cloudflared`, not re-fetched on a timer. |
 | `timeout_ms` | Max wait for the auth command (30s). |
 
-### Reasoning levels
+### Reasoning levels and model limits
 
-| Effort | Behavior |
-| --- | --- |
-| `low` | Fast responses with lighter reasoning |
-| `medium` | Balanced (default) |
-| `high` | Greater reasoning depth for complex problems |
-| `xhigh` | Extra high reasoning depth |
-
-Model limits: `1000000` token context window (`context_window` and
-`max_context_window`), token-based output truncation at `10000`.
+Reasoning levels, their behavior, the context window, and output truncation
+are all defined in the model catalog, not in `config.toml`. Set
+`model_reasoning_effort` to a level the catalog supports.
 
 ### Why the catalog entry is so large
 
-The `deepseek-flash` entry is a clone of Codex's own `gpt-5.5` entry, taken
-from `~/.codex/models_cache.json` (Codex 0.154.0). Codex requires either
-`base_instructions` or `model_messages.instructions_template`; the clone
-carries the full ~21K-character Codex prompt. Only these fields differ:
+Each entry is a clone of a Codex model entry from `~/.codex/models_cache.json`,
+which keeps the full Codex harness — system prompt, `apply_patch` tool,
+`unified_exec` shell — while swapping in the model served by the gateway. Codex
+requires either `base_instructions` or `model_messages.instructions_template`,
+and the clone carries the full ~21K-character Codex prompt, which is most of
+the file's size.
 
-- Identity: slug, name, description, `priority`, 1M context window, and the
-  prompt's opening line says "based on DeepSeek V4.1-Flash" instead of "GPT-5".
-- OpenAI-only features switched off: `support_verbosity`, `supports_search_tool`
-  (hosted web search), image input (`input_modalities = ["text"]`).
-- Dropped: `comp_hash`, `default_verbosity`, `web_search_tool_type`.
-
-To pick up a newer Codex prompt, regenerate the file from `models_cache.json`
-with the same edits.
-
-This keeps the full Codex harness — system prompt, `apply_patch` tool,
-`unified_exec` shell — and swaps only the model underneath. `gpt-5.5` is cloned rather than `gpt-5.6-*`
-because 5.6 uses `code_mode_only` and `use_responses_lite`, which depend on
-OpenAI's servers.
+To pick up a newer Codex prompt, regenerate the catalog from
+`models_cache.json` and reapply your identity and gateway-specific edits.
 
 ## Customizing
 

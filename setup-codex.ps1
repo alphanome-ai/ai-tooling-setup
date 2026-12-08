@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Configures the Codex CLI for Domesly's Cloudflare AI Gateway (DeepSeek V4.1-Flash).
+    Configures the Codex CLI for Domesly's Cloudflare AI Gateway.
 
 .DESCRIPTION
     Installs into %USERPROFILE%\.codex\, from .\config\ (the source of truth),
