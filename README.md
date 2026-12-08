@@ -176,7 +176,7 @@ Changing only the config? Cut a new release with the same four files.
 ls -la ~/.codex/config.toml ~/.codex/d-cf-models.json
 ```
 ```powershell
-Get-ChildItem "$HOME\.codex\config.toml", "$HOME\.codex\d-cf-models.json"
+Get-ChildItem "$env:USERPROFILE\.codex\config.toml", "$env:USERPROFILE\.codex\d-cf-models.json"
 ```
 
 **2. Confirm both files parse:**

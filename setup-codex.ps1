@@ -29,7 +29,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$TargetDir           = Join-Path $HOME ".codex"
+$TargetDir           = Join-Path $env:USERPROFILE ".codex"
 $CloudflaredReleases = "https://github.com/cloudflare/cloudflared/releases/latest/download"
 
 $ReleaseUrl = "https://github.com/alphanome-ai/ai-tooling-setup/releases/latest/download"
