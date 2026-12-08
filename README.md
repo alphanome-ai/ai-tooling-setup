@@ -221,13 +221,17 @@ are all defined in the model catalog, not in `config.toml`. Set
 
 Each entry is a clone of a Codex model entry from `~/.codex/models_cache.json`,
 which keeps the full Codex harness — system prompt, `apply_patch` tool,
-`unified_exec` shell — while swapping in the model served by the gateway. Codex
-requires either `base_instructions` or `model_messages.instructions_template`,
-and the clone carries the full ~21K-character Codex prompt, which is most of
-the file's size.
+`unified_exec` shell — while swapping in the model served by the gateway. The
+full ~26K-character Codex prompt, stored as `model_messages.instructions_template`,
+is most of the file's size.
 
-To pick up a newer Codex prompt, regenerate the catalog from
-`models_cache.json` and reapply your identity and gateway-specific edits.
+The prompt is also kept as [`sprompt.txt`](sprompt.txt) at the repo root for
+review. Codex reads the copy embedded in the catalog, so keep the two in sync.
+
+To pull a newer upstream prompt, copy it from
+[Codex's `models.json`](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json),
+apply the same identity edit, then update `sprompt.txt` and
+`config/d-cf-models.json`.
 
 ## Customizing
 
