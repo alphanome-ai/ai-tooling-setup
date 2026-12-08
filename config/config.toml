@@ -1,7 +1,7 @@
 # ---------- Model selection ----------
 model_provider = "cloudflare-ai-gateway"
 model = "deepseek-flash"
-model_reasoning_effort = "medium"
+model_reasoning_effort = "high"
 model_auto_compact_token_limit = 120000
 model_catalog_json = "~/.codex/alp-cf-models.json"
 

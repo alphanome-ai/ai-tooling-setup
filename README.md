@@ -207,7 +207,6 @@ The keys in [`config/config.toml`](config/config.toml):
 | `model_catalog_json` | Path to the JSON catalog. Uses a literal `~`; see limitations. |
 | `base_url` | Gateway route. The API path is appended by the client. |
 | `wire_api` | `responses` — the Responses API wire format. |
-| `http_headers` | Per-token pricing in USD so the gateway can compute spend. |
 | `auth.command` / `args` | How to obtain credentials — `cloudflared access login`. |
 | `refresh_interval_ms` | `0` — creds are cached by `cloudflared`, not re-fetched on a timer. |
 | `timeout_ms` | Max wait for the auth command (30s). |
@@ -239,9 +238,6 @@ inside the markers in `~/.codex/config.toml` are lost on the next run.
 
 **Change the default model** — update `model` to any slug present in the
 catalog.
-
-**Update per-token pricing** — edit the `cf-aig-custom-cost` object. Values are
-USD per token, so `0.0000012` is $1.20 per million.
 
 ## Known limitations
 
@@ -296,5 +292,4 @@ in place.
 | `403` / `Unauthorized` from the gateway | Authenticated, but not authorized for `inference.domesly.com` | Request access from whoever administers the Cloudflare Access application. |
 | `model not found` / unknown slug | Catalog JSON missing, malformed, or `model_catalog_json` path wrong | Re-run the setup script; validate the JSON with the check above. |
 | Model list is empty | Codex did not expand the `~` in `model_catalog_json` | Replace it with an absolute path to the JSON file. |
-| Pricing shows as zero | `cf-aig-custom-cost` header stripped or malformed | Confirm the `http_headers` line is intact and the JSON inside it is valid. |
 | Login prompt appears on every request | Cached Access credentials cleared | Expected to be cached; check that the `auth` block survived in `config.toml`. |
