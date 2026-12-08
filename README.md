@@ -52,9 +52,11 @@ approval_policy = "never"         # your existing config, unchanged
 # <<< domesly codex setup <<<
 ```
 
-On each run, the script first removes any blocks between those markers, so
-running it again replaces them instead of adding a second copy. Don't edit
-inside the markers; your changes would be lost on the next run.
+On each run, the script merges surgically: it removes its own marker lines,
+top-level keys, and tables by name, and keeps everything else in your file —
+including settings the Codex desktop app may have written between the markers.
+Edit your own settings anywhere; only the keys and tables the script owns are
+replaced on the next run.
 
 ## Prerequisite checks
 
@@ -235,8 +237,9 @@ apply the same identity edit, then update `sprompt.txt` and
 
 ## Customizing
 
-Make org-wide changes in `config/config.toml` and re-run the script. Edits
-inside the markers in `~/.codex/config.toml` are lost on the next run.
+Make org-wide changes in `config/config.toml` and re-run the script. The
+script owns the keys and tables inside the markers in `~/.codex/config.toml`,
+so edit the source file instead of the generated one.
 
 **Change the default reasoning effort** — edit `model_reasoning_effort`.
 
@@ -245,10 +248,6 @@ catalog.
 
 ## Known limitations
 
-- **Keys you already set are not deduplicated.** If your existing
-  `config.toml` sets a key the script also sets (for example your own
-  `model = ...` or `model_provider = ...`), the merged file defines it twice. That's a
-  TOML error and Codex won't start. Delete your copy of that key and keep ours.
 - **`config.toml.bak` only holds the previous run's file.** Each run overwrites
   it, so running twice leaves a backup that already has the Domesly blocks.
 - **`model_catalog_json` uses a literal `~`.** This is the only path in the
@@ -290,7 +289,6 @@ in place.
 | `Missing prerequisites; config was NOT written.` | One of the two checks failed | Fix the reported item, or use `--skip-prereq-checks` / `-SkipPrereqChecks`. |
 | `error: unknown option: --foo` | Typo in a flag | Run with `--help`. |
 | `error: download failed: .../config.toml` (404) | Repo is private, no release exists, or the release is missing the config files | Make the repo public and publish all four assets (see *Publishing a release*). |
-| Codex reports a duplicate key in `config.toml` | Your existing config already set a key that `config/config.toml` sets | Delete your copy of that key (outside the markers). |
 | `cloudflared: command not found` at request time | It was installed after the shell started | Restart the shell, or check your `PATH`. |
 | Browser opens but requests still fail | Cloudflare Access login not completed, or not authorized for the app | Re-run and finish the browser login; confirm you're a member of the Access policy. |
 | `403` / `Unauthorized` from the gateway | Authenticated, but not authorized for `inference.domesly.com` | Request access from whoever administers the Cloudflare Access application. |

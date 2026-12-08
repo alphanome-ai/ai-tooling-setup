@@ -196,12 +196,14 @@ $OldBeginMark = "# >>> alphanome codex setup >>>"
 $OldEndMark   = "# <<< alphanome codex setup <<<"
 
 # TOML has no way to close a [table], so keys after a header belong to it.
-# Our file is therefore split at its first [table] header: its top-level keys
-# go at the very top (before any of the user's tables) and its tables go at
-# the very bottom (so they can't capture the user's top-level keys).
-# Marked blocks from a previous run are stripped, so re-runs never duplicate keys.
-# Unmarked copies of our top-level keys and tables in the user's file are
-# dropped too, so ours replace them instead of duplicating them.
+# Our file is split at its first [table] header: its top-level keys go at the
+# very top (before any of the user's tables) and its tables go at the very
+# bottom (so they can't capture the user's top-level keys).
+# The merge is surgical: it removes only the marker lines, our top-level keys,
+# and our tables by name. Anything else in the user's file — including tables
+# the Codex desktop app may have inserted between our lines — is preserved.
+# We emit only key/table lines (no comments or blank lines) inside our markers
+# so nothing we own is left behind on the next run.
 # ponytail: header detection is a line starting with "[", fine while
 # config\config.toml has no multi-line arrays at the top level. Keys are
 # matched by bare name; dotted or quoted top-level keys are left alone.
@@ -214,6 +216,8 @@ $CatalogPath = (Join-Path $TargetDir "d-cf-models.json") -replace '\\', '/'
 foreach ($line in [System.IO.File]::ReadAllLines($TomlSrc)) {
     if ($line -match '^model_catalog_json\s*=') { $line = "model_catalog_json = `"$CatalogPath`"" }
     if ($line -match '^\[') { $inTables = $true }
+    # Emit only the key/table lines we own; drop our comments and blank lines.
+    if ($line -match '^\s*(#|$)') { continue }
     if ($inTables) { $tail.Add($line) } else { $head.Add($line) }
 }
 
@@ -229,11 +233,9 @@ $lines = [System.Collections.Generic.List[string]]::new()
 $lines.Add($BeginMark); $lines.AddRange($head); $lines.Add($EndMark)
 if (Test-Path $ConfigPath) {
     Copy-Item -Path $ConfigPath -Destination "$ConfigPath.bak" -Force
-    $skip = $false; $userTables = $false; $drop = $false
+    $userTables = $false; $drop = $false
     foreach ($line in [System.IO.File]::ReadAllLines($ConfigPath)) {
-        if (($line -eq $BeginMark) -or ($line -eq $OldBeginMark)) { $skip = $true;  continue }
-        if (($line -eq $EndMark) -or ($line -eq $OldEndMark))     { $skip = $false; continue }
-        if ($skip) { continue }
+        if (($line -eq $BeginMark) -or ($line -eq $EndMark) -or ($line -eq $OldBeginMark) -or ($line -eq $OldEndMark)) { continue }
         if ($line -match '^\[') { $userTables = $true; $drop = $ourTables.Contains((Get-TableHeader $line)) }
         if ($drop) { continue }
         if (-not $userTables -and $line -match $KeyPattern -and $ourKeys.Contains($Matches[1])) { continue }

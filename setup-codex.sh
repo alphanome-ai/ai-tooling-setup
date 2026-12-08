@@ -238,12 +238,14 @@ OLD_BEGIN_MARK="# >>> alphanome codex setup >>>"
 OLD_END_MARK="# <<< alphanome codex setup <<<"
 
 # TOML has no way to close a [table], so keys after a header belong to it.
-# Our file is therefore split at its first [table] header: its top-level keys
-# go at the very top (before any of the user's tables) and its tables go at
-# the very bottom (so they can't capture the user's top-level keys).
-# Marked blocks from a previous run are stripped, so re-runs never duplicate keys.
-# Unmarked copies of our top-level keys and tables in the user's file are
-# dropped too, so ours replace them instead of duplicating them.
+# Our file is split at its first [table] header: its top-level keys go at the
+# very top (before any of the user's tables) and its tables go at the very
+# bottom (so they can't capture the user's top-level keys).
+# The merge is surgical: it removes only the marker lines, our top-level keys,
+# and our tables by name. Anything else in the user's file — including tables
+# the Codex desktop app may have inserted between our lines — is preserved.
+# We emit only key/table lines (no comments or blank lines) inside our markers
+# so nothing we own is left behind on the next run.
 # ponytail: header detection is a line starting with "[", fine while
 # config/config.toml has no multi-line arrays at the top level. Keys are
 # matched by bare name; dotted or quoted top-level keys are left alone.
@@ -252,7 +254,7 @@ cp "$CONFIG" "$CONFIG.bak"
 tmp="$TARGET_DIR/.config.toml.tmp.$$"
 {
 	printf '%s\n' "$BEGIN_MARK"
-	awk '/^\[/ { exit } 1' "$TOML_SRC"
+	awk '/^\[/ { exit } /^[ \t]*(#|$)/ { next } 1' "$TOML_SRC"
 	printf '%s\n' "$END_MARK"
 	awk -v b="$BEGIN_MARK" -v e="$END_MARK" -v ob="$OLD_BEGIN_MARK" -v oe="$OLD_END_MARK" '
 		function header(s) { sub(/#.*/, "", s); gsub(/[ \t]/, "", s); return s }
@@ -263,16 +265,14 @@ tmp="$TARGET_DIR/.config.toml.tmp.$$"
 			else if (!in_tables && key($0) != "") keys[key($0)] = 1
 			next
 		}
-		($0 == b || $0 == ob) { skip = 1; next }
-		($0 == e || $0 == oe) { skip = 0; next }
-		skip { next }
+		($0 == b || $0 == e || $0 == ob || $0 == oe) { next }
 		/^\[/ { user_tables = 1; drop = (header($0) in tables) }
 		drop { next }
 		!user_tables && (key($0) in keys) { next }
 		1
 	' "$TOML_SRC" "$CONFIG"
 	printf '%s\n' "$BEGIN_MARK"
-	awk 'found || /^\[/ { found = 1; print }' "$TOML_SRC"
+	awk 'found || /^\[/ { found = 1; if (/^[ \t]*(#|$)/) next; print }' "$TOML_SRC"
 	printf '%s\n' "$END_MARK"
 } > "$tmp"
 # cat-into rather than mv: keeps the existing file's permissions and symlinks.
