@@ -1,6 +1,6 @@
-# Codex setup — Alphanome
+# Codex setup — Domesly
 
-One-shot setup scripts that point the Codex CLI at Alphanome's Cloudflare AI
+One-shot setup scripts that point the Codex CLI at Domesly's Cloudflare AI
 Gateway endpoint and register **DeepSeek V4.1-Flash** as the default model.
 
 Both scripts resolve the current user's home directory at runtime, so there is
@@ -38,17 +38,17 @@ your top-level keys would land inside our last table. Instead it splits
 `config/config.toml` at its first `[table]` header:
 
 ```toml
-# >>> alphanome codex setup >>>
+# >>> domesly codex setup >>>
 model = "deepseek-flash"          # our top-level keys: top of the file
 ...
-# <<< alphanome codex setup <<<
+# <<< domesly codex setup <<<
 approval_policy = "never"         # your existing config, unchanged
 [mcp_servers.foo]
 ...
-# >>> alphanome codex setup >>>
+# >>> domesly codex setup >>>
 [model_providers.cloudflare-ai-gateway]   # our tables: bottom of the file
 ...
-# <<< alphanome codex setup <<<
+# <<< domesly codex setup <<<
 ```
 
 On each run, the script first removes any blocks between those markers, so
@@ -264,7 +264,7 @@ USD per token, so `0.0000012` is $1.20 per million.
   `model = ...` or `model_provider = ...`), the merged file defines it twice. That's a
   TOML error and Codex won't start. Delete your copy of that key and keep ours.
 - **`config.toml.bak` only holds the previous run's file.** Each run overwrites
-  it, so running twice leaves a backup that already has the Alphanome blocks.
+  it, so running twice leaves a backup that already has the Domesly blocks.
 - **`model_catalog_json` uses a literal `~`.** This is the only path in the
   file. It works if Codex expands `~` itself, which is verified on macOS. If a
   platform does not expand it (Windows is untested), replace the value with an
@@ -285,7 +285,7 @@ To revert, delete the catalog and remove the marked blocks from
 
 ```bash
 rm -f ~/.codex/alp-cf-models.json
-awk '/^# >>> alphanome codex setup >>>$/ {s=1; next} /^# <<< alphanome codex setup <<<$/ {s=0; next} !s' \
+awk '/^# >>> domesly codex setup >>>$/ {s=1; next} /^# <<< domesly codex setup <<<$/ {s=0; next} !s' \
   ~/.codex/config.toml > ~/.codex/config.toml.tmp && mv ~/.codex/config.toml.tmp ~/.codex/config.toml
 ```
 

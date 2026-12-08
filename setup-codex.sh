@@ -1,5 +1,5 @@
 #!/bin/sh
-# Codex CLI setup for Alphanome's Cloudflare AI Gateway (DeepSeek V4.1-Flash).
+# Codex CLI setup for Domesly's Cloudflare AI Gateway (DeepSeek V4.1-Flash).
 #
 # Installs into $HOME/.codex/, from ./config/ (the source of truth), or from
 # the latest GitHub release when run standalone:
@@ -231,8 +231,11 @@ fi
 mkdir -p "$TARGET_DIR"
 
 CONFIG="$TARGET_DIR/config.toml"
-BEGIN_MARK="# >>> alphanome codex setup >>>"
-END_MARK="# <<< alphanome codex setup <<<"
+BEGIN_MARK="# >>> domesly codex setup >>>"
+END_MARK="# <<< domesly codex setup <<<"
+# Previous branding, kept only so re-runs strip blocks written by older scripts.
+OLD_BEGIN_MARK="# >>> alphanome codex setup >>>"
+OLD_END_MARK="# <<< alphanome codex setup <<<"
 
 # TOML has no way to close a [table], so keys after a header belong to it.
 # Our file is therefore split at its first [table] header: its top-level keys
@@ -251,7 +254,7 @@ tmp="$TARGET_DIR/.config.toml.tmp.$$"
 	printf '%s\n' "$BEGIN_MARK"
 	awk '/^\[/ { exit } 1' "$TOML_SRC"
 	printf '%s\n' "$END_MARK"
-	awk -v b="$BEGIN_MARK" -v e="$END_MARK" '
+	awk -v b="$BEGIN_MARK" -v e="$END_MARK" -v ob="$OLD_BEGIN_MARK" -v oe="$OLD_END_MARK" '
 		function header(s) { sub(/#.*/, "", s); gsub(/[ \t]/, "", s); return s }
 		function key(s) { if (!match(s, /^[ \t]*[A-Za-z0-9_-]+[ \t]*=/)) return ""; s = substr(s, 1, RLENGTH); gsub(/[ \t=]/, "", s); return s }
 		# First file (ours): collect its top-level key names and table headers.
@@ -260,8 +263,8 @@ tmp="$TARGET_DIR/.config.toml.tmp.$$"
 			else if (!in_tables && key($0) != "") keys[key($0)] = 1
 			next
 		}
-		$0 == b { skip = 1; next }
-		$0 == e { skip = 0; next }
+		($0 == b || $0 == ob) { skip = 1; next }
+		($0 == e || $0 == oe) { skip = 0; next }
 		skip { next }
 		/^\[/ { user_tables = 1; drop = (header($0) in tables) }
 		drop { next }

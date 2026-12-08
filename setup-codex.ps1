@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Configures the Codex CLI for Alphanome's Cloudflare AI Gateway (DeepSeek V4.1-Flash).
+    Configures the Codex CLI for Domesly's Cloudflare AI Gateway (DeepSeek V4.1-Flash).
 
 .DESCRIPTION
     Installs into %USERPROFILE%\.codex\, from .\config\ (the source of truth),
@@ -189,8 +189,11 @@ if (-not (Test-Path $TargetDir)) {
 }
 
 $ConfigPath = Join-Path $TargetDir "config.toml"
-$BeginMark  = "# >>> alphanome codex setup >>>"
-$EndMark    = "# <<< alphanome codex setup <<<"
+$BeginMark  = "# >>> domesly codex setup >>>"
+$EndMark    = "# <<< domesly codex setup <<<"
+# Previous branding, kept only so re-runs strip blocks written by older scripts.
+$OldBeginMark = "# >>> alphanome codex setup >>>"
+$OldEndMark   = "# <<< alphanome codex setup <<<"
 
 # TOML has no way to close a [table], so keys after a header belong to it.
 # Our file is therefore split at its first [table] header: its top-level keys
@@ -228,8 +231,8 @@ if (Test-Path $ConfigPath) {
     Copy-Item -Path $ConfigPath -Destination "$ConfigPath.bak" -Force
     $skip = $false; $userTables = $false; $drop = $false
     foreach ($line in [System.IO.File]::ReadAllLines($ConfigPath)) {
-        if ($line -eq $BeginMark) { $skip = $true;  continue }
-        if ($line -eq $EndMark)   { $skip = $false; continue }
+        if (($line -eq $BeginMark) -or ($line -eq $OldBeginMark)) { $skip = $true;  continue }
+        if (($line -eq $EndMark) -or ($line -eq $OldEndMark))     { $skip = $false; continue }
         if ($skip) { continue }
         if ($line -match '^\[') { $userTables = $true; $drop = $ourTables.Contains((Get-TableHeader $line)) }
         if ($drop) { continue }
