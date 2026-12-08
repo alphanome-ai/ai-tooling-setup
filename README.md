@@ -6,7 +6,7 @@ files, not in these scripts or docs.
 
 Both scripts resolve the current user's home directory at runtime, so there is
 nothing user-specific to edit before distributing them. They install
-`config/config.toml` and `config/alp-cf-models.json` — the source of truth.
+`config/config.toml` and `config/d-cf-models.json` — the source of truth.
 Run from a checkout, a script uses those files next to it; run standalone (as a
 downloaded release asset), it downloads them from the latest GitHub release.
 To change what gets installed, edit those two files, not the scripts.
@@ -26,7 +26,7 @@ Each script touches two files in your Codex config directory:
 | File | What happens |
 | --- | --- |
 | `~/.codex/config.toml` | `config/config.toml` is merged into it (see below). Your existing settings are kept, and a backup is saved as `config.toml.bak`. |
-| `~/.codex/alp-cf-models.json` | Copied from `config/alp-cf-models.json`, replacing any previous copy. |
+| `~/.codex/d-cf-models.json` | Copied from `config/d-cf-models.json`, replacing any previous copy. |
 
 The filename of the JSON is not arbitrary — it must match `model_catalog_json`
 inside `config/config.toml`. If you rename one, rename both.
@@ -173,15 +173,15 @@ Changing only the config? Cut a new release with the same four files.
 
 **1. Confirm both files landed:**
 ```bash
-ls -la ~/.codex/config.toml ~/.codex/alp-cf-models.json
+ls -la ~/.codex/config.toml ~/.codex/d-cf-models.json
 ```
 ```powershell
-Get-ChildItem "$HOME\.codex\config.toml", "$HOME\.codex\alp-cf-models.json"
+Get-ChildItem "$HOME\.codex\config.toml", "$HOME\.codex\d-cf-models.json"
 ```
 
 **2. Confirm both files parse:**
 ```bash
-python3 -m json.tool ~/.codex/alp-cf-models.json > /dev/null && echo "JSON OK"
+python3 -m json.tool ~/.codex/d-cf-models.json > /dev/null && echo "JSON OK"
 python3 -c "import tomllib; tomllib.load(open('$HOME/.codex/config.toml', 'rb'))" && echo "TOML OK"
 ```
 
@@ -266,7 +266,7 @@ To revert, delete the catalog and remove the marked blocks from
 `config.toml`, leaving your own settings in place:
 
 ```bash
-rm -f ~/.codex/alp-cf-models.json
+rm -f ~/.codex/d-cf-models.json
 awk '/^# >>> domesly codex setup >>>$/ {s=1; next} /^# <<< domesly codex setup <<<$/ {s=0; next} !s' \
   ~/.codex/config.toml > ~/.codex/config.toml.tmp && mv ~/.codex/config.toml.tmp ~/.codex/config.toml
 ```

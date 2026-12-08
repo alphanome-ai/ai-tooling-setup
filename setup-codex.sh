@@ -5,7 +5,7 @@
 # the latest GitHub release when run standalone:
 #   config.toml         ./config/config.toml is prepended to the existing file
 #                       (inside marker comments, so re-runs replace it)
-#   alp-cf-models.json  copied as-is
+#   d-cf-models.json  copied as-is
 #
 # Usage: ./setup-codex.sh [--skip-prereq-checks]
 
@@ -49,11 +49,11 @@ done
 # From a repo checkout, use ./config/. Run standalone (downloaded as a release
 # asset), fetch the same two files from the latest GitHub release.
 SRC_DIR="$(dirname "$0")/config"
-if [ ! -f "$SRC_DIR/config.toml" ] || [ ! -f "$SRC_DIR/alp-cf-models.json" ]; then
+if [ ! -f "$SRC_DIR/config.toml" ] || [ ! -f "$SRC_DIR/d-cf-models.json" ]; then
 	have curl || { err "curl is required to download the config files."; exit 1; }
 	SRC_DIR=$(mktemp -d)
 	trap 'rm -rf "$SRC_DIR"' EXIT
-	for f in config.toml alp-cf-models.json; do
+	for f in config.toml d-cf-models.json; do
 		say "Downloading $f..."
 		if ! curl -fsSL --retry 3 --connect-timeout 20 -o "$SRC_DIR/$f" "$RELEASE_URL/$f"; then
 			err "download failed: $RELEASE_URL/$f"
@@ -62,7 +62,7 @@ if [ ! -f "$SRC_DIR/config.toml" ] || [ ! -f "$SRC_DIR/alp-cf-models.json" ]; th
 	done
 fi
 TOML_SRC="$SRC_DIR/config.toml"
-CATALOG_SRC="$SRC_DIR/alp-cf-models.json"
+CATALOG_SRC="$SRC_DIR/d-cf-models.json"
 
 # Run a command as root, using sudo when we are not already root.
 # Returns non-zero if no privilege escalation is available.

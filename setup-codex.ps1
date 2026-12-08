@@ -7,7 +7,7 @@
     or from the latest GitHub release when run standalone:
         config.toml         .\config\config.toml is prepended to the existing
                             file (inside marker comments, so re-runs replace it)
-        alp-cf-models.json  copied as-is
+        d-cf-models.json  copied as-is
 
     Checks for the Codex CLI and cloudflared first. cloudflared is installed
     automatically when possible; if anything is missing the script explains how
@@ -37,13 +37,13 @@ $ReleaseUrl = "https://github.com/alphanome-ai/ai-tooling-setup/releases/latest/
 # From a repo checkout, use .\config\. Run standalone (downloaded as a release
 # asset), fetch the same two files from the latest GitHub release.
 $SrcDir = Join-Path $PSScriptRoot "config"
-if (-not ((Test-Path (Join-Path $SrcDir "config.toml")) -and (Test-Path (Join-Path $SrcDir "alp-cf-models.json")))) {
+if (-not ((Test-Path (Join-Path $SrcDir "config.toml")) -and (Test-Path (Join-Path $SrcDir "d-cf-models.json")))) {
     # Windows PowerShell 5.1 may default to TLS 1.0, which GitHub rejects.
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     # ponytail: left in %TEMP% afterwards; two small files.
     $SrcDir = Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
     New-Item -ItemType Directory -Path $SrcDir | Out-Null
-    foreach ($f in "config.toml", "alp-cf-models.json") {
+    foreach ($f in "config.toml", "d-cf-models.json") {
         Write-Host "Downloading $f..."
         try {
             Invoke-WebRequest -Uri "$ReleaseUrl/$f" -OutFile (Join-Path $SrcDir $f) -UseBasicParsing
@@ -54,7 +54,7 @@ if (-not ((Test-Path (Join-Path $SrcDir "config.toml")) -and (Test-Path (Join-Pa
     }
 }
 $TomlSrc    = Join-Path $SrcDir "config.toml"
-$CatalogSrc = Join-Path $SrcDir "alp-cf-models.json"
+$CatalogSrc = Join-Path $SrcDir "d-cf-models.json"
 
 # Use [Console]::Error for warnings/errors: Write-Error would become a
 # terminating error under $ErrorActionPreference = "Stop".
@@ -210,7 +210,7 @@ $tail = [System.Collections.Generic.List[string]]::new()
 $inTables = $false
 # Codex doesn't expand "~" on Windows, so point the catalog at an absolute path.
 # Forward slashes keep the TOML string free of backslash escapes.
-$CatalogPath = (Join-Path $TargetDir "alp-cf-models.json") -replace '\\', '/'
+$CatalogPath = (Join-Path $TargetDir "d-cf-models.json") -replace '\\', '/'
 foreach ($line in [System.IO.File]::ReadAllLines($TomlSrc)) {
     if ($line -match '^model_catalog_json\s*=') { $line = "model_catalog_json = `"$CatalogPath`"" }
     if ($line -match '^\[') { $inTables = $true }

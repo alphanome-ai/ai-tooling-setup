@@ -1,12 +1,12 @@
 #!/bin/sh
 # Publish a GitHub release with the four assets the setup scripts download:
-#   setup-codex.sh  setup-codex.ps1  config/config.toml  config/alp-cf-models.json
+#   setup-codex.sh  setup-codex.ps1  config/config.toml  config/d-cf-models.json
 #
 # Usage: scripts/release.sh [options] vX.Y.Z
 
 set -e
 
-ASSETS="setup-codex.sh setup-codex.ps1 config/config.toml config/alp-cf-models.json"
+ASSETS="setup-codex.sh setup-codex.ps1 config/config.toml config/d-cf-models.json"
 BRANCH="main"
 DRY_RUN=0
 VERSION=""
@@ -23,7 +23,7 @@ Usage: release.sh [options] vX.Y.Z
 
 Validates the config, then tags HEAD of main as vX.Y.Z and publishes a GitHub
 release with setup-codex.sh, setup-codex.ps1, config/config.toml and
-config/alp-cf-models.json as assets.
+config/d-cf-models.json as assets.
 
 Options:
   -h, --help          Show this help and exit.
@@ -110,8 +110,8 @@ for f in $ASSETS; do
 	[ -f "$f" ] || { err "missing asset: $f"; exit 1; }
 done
 
-python3 -m json.tool config/alp-cf-models.json >/dev/null \
-	|| { err "config/alp-cf-models.json is not valid JSON."; exit 1; }
+python3 -m json.tool config/d-cf-models.json >/dev/null \
+	|| { err "config/d-cf-models.json is not valid JSON."; exit 1; }
 python3 -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' config/config.toml \
 	|| { err "config/config.toml is not valid TOML."; exit 1; }
 sh -n setup-codex.sh || { err "setup-codex.sh has a syntax error."; exit 1; }
