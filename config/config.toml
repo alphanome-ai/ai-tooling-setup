@@ -8,7 +8,7 @@ model_catalog_json = "~/.codex/alp-cf-models.json"
 # ---------- Cloudflare AI Gateway ----------
 
 [model_providers.cloudflare-ai-gateway]
-name = "Alphanome"
+name = "Domesly"
 base_url = "https://inference.domesly.com/deepseek"
 wire_api = "responses"
 
